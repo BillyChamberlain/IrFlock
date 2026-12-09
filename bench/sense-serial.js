@@ -29,6 +29,10 @@ const SIGNALS = {
   // (0 to 255). It rises as someone gets closer and drops to 0 once they leave.
   loud: r => (r.vol === undefined ? 0 : clamp(r.vol / 255)),
 
+  // monster, stranger: the name the Nano decided (0 alone, 1 stranger, 2 monster).
+  monster: r => (r.name === 2 ? 1 : 0),
+  stranger: r => (r.name === 1 ? 1 : 0),
+
   // Your signal goes here. A photoresistor printed as "light":
   //   shade: r => (r.light === undefined ? 0 : clamp(1 - r.light / 1023)),
 };

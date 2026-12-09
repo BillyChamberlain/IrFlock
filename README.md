@@ -1,69 +1,63 @@
-# Sensor Layer starter
+# AAAAAH (It Decides What You Are)
 
-Computer Coding Studio, fall 2026. The camera, the model, one worked signal and a fake sensor, so your pair starts from a piece that already runs.
+A face on a 0.96 in screen that wakes up, decides what you are, and panics about it.
 
-**Live:** https://flyinthelyceum.github.io/sensor-layer-starter/ (click Start the camera; press D, B, V)
+- **It sees:** how near you are, in cm, from an HC-SR04 sonar, about 20 readings a second
+- **It calls you:** MONSTER, STRANGER or ALONE (nobody)
+- **It does:** screams, stares or falls asleep
+- **For them:** it warns you when you're too close
+- **To them:** it treats closeness as a threat and anyone new as a suspect
+- **It refuses:** to remember you. Every visitor starts as a stranger.
 
-## Make it yours
+The full charter is in [SYSTEM_CHARTER.md](SYSTEM_CHARTER.md). The sketch is [`bench/name_it/name_it.ino`](bench/name_it/name_it.ino).
 
-1. Click **Use this template**, then **Create a new repository**, under one partner's account. Add the other partner as a collaborator (Settings, Collaborators).
-2. Both partners clone it, open it in VS Code, and run it with a local server. Live Server works, or in the terminal: `python3 -m http.server`, then open `http://localhost:8000`. Opening `index.html` straight from the Finder will not reach the camera.
-3. Turn on GitHub Pages: Settings, Pages, branch `main`, folder `/ (root)`. That address is the live URL you submit.
+## State Table
 
-## The files
+Rows are checked top to bottom; the first one true for its whole hold wins.
 
-| File | Job | Who edits it |
-|---|---|---|
-| `table.js` | Your State Table, row for row: the signals, the states, the rules, the holds | both of you, first |
-| `sense.js` | Reads the camera, turns readings into signals, applies the table, writes `window.sense` | each partner, your own signal |
-| `piece.js` | Reads `window.sense` every frame and answers | both of you |
-| `fake-sense.js` | Writes the same object with no camera: number keys set the state, the mouse sets the signals | only if your signal names change |
-| `index.html` | Loads them in order | rarely |
+| Name | Readings at the edge | LINE | GAP | Hold | Visitor learns it by | Piece does | For them / To them | Owner |
+|---|---|---|---|---|---|---|---|---|
+| MONSTER | 7.4, 7.2, 7.3 cm | 7.5 cm | none yet (it flickers at the line) | 1 s | `MONSTER!!!` in the OLED's top strip | Distorted scream at max volume, face shakes, pupils shrink | For them: you know the exact second it noticed you. To them: it screams MONSTER at whoever leans in closest, like someone with bad eyesight. | @triddell29-lgtm |
+| STRANGER | __, __, __ cm | 75 cm | __ | 0.5 s | `who's there?` in the top strip | Silent, wide eyes dart around looking for you | For them: it notices you before you touch it. To them: it treats anyone new as a suspect. | @BillyChamberlain |
+| ALONE (nobody) | 400 (no echo) | 75 cm or more | – | 5 s | `alone.` in the top strip | Falls asleep, one tiny whimper and a tear every 20 s | For them: it rests when nobody is there. To them: it makes leaving feel like abandoning it. | group |
 
-## The object
+**Who it gets wrong:** someone leaning in to read the label crosses 7.5 cm and gets screamed at as a MONSTER. The numbers can't tell curiosity from a threat.
 
-```js
-window.sense = {
-  state: 'here',                          // one word from your State Table
-  signals: { present: 0.98, open: 0.02 }, // each a number from 0 to 1
-  since: 184203.5                         // performance.now() when this state began
-};
-```
+## Wiring
 
-`piece.js` reads this and nothing else. It never touches the camera. That is why the piece keeps running on `fake-sense.js` when no camera is there, and why a scene you build in November can run off the sensor you build now.
+Arduino Nano:
 
-## Adding your signal
+| Part | Pins |
+|---|---|
+| HC-SR04 sonar | VCC → 5V, GND → GND, TRIG → D9, ECHO → D10 |
+| OLED (SSD1306, I2C) | VCC → 5V, GND → GND, SDA → A4, SCL → A5 |
+| Speaker | D3 through a transistor (see `bench/scream_face/scream-wiring.png`) |
 
-1. Add its name to `signals` in `table.js`.
-2. Add a function with the same name to `SIGNALS` in `sense.js`. It gets one frame's result and returns a number from 0 to 1. There are two patterns in the comments there: one of the 52 named scores from the lab, or geometry from the 478 points.
-3. Use it in a rule in `table.js`. Press **D** to watch the number while you set the threshold. Thresholds that move go in your break log.
+![Design drawing: the form, where the sensor faces, where the name shows, every wire and the parts list](design.jpg)
 
-## Keys
+![The finished piece: Nano, sonar and OLED on a breadboard](piece.jpg)
 
-- **D**: the object `piece.js` reads, live
-- **B**: all 52 named scores, to find the one you measured in the Make a Face lab
-- **V**: the camera, small, in the corner
-- **1, 2, 3 …** and the **mouse**: drive the fake sensor before the camera starts
+## How to run it
 
-## When Start does nothing useful
+1. Install the **U8g2** library (Arduino IDE → Library Manager).
+2. Open `bench/name_it/name_it.ino`, pick **Arduino Nano**, and upload. If it says "not in sync", switch Tools → Processor between ATmega328P and ATmega328P (Old Bootloader).
+3. Plug it into a power bank, close the Serial Monitor, and step in front of it.
 
-If the readout says the face library did not load, the school network is blocking `cdn.jsdelivr.net`. Press **D** and keep going on the fake sensor: the piece reads the same object either way. A new state you add to `table.js` gets a bright colour of its own in `piece.js` until you give it one.
+## Break log
 
-## Bench pairs: an Arduino instead of the camera
-
-The bench track swaps the sense layer and nothing else. `piece.js` and `fake-sense.js` stay exactly as they are. The wiring, a photo of a working build and upload fixes are in `bench/README.md`.
-
-1. Build the circuit and flash `bench/bench.ino` from the Arduino IDE (our full build, the screaming face, is `bench/scream_face/scream_face.ino`; see `bench/README.md`). It prints one line per reading, like `cm 42.5`. Check it in the IDE's Serial Monitor at 115200, then **close the Serial Monitor**: only one program can hold the port.
-2. Open **`bench.html`** instead of `index.html`, on localhost in **Chrome**. It loads the bench table and the serial sense layer; nothing to edit.
-3. Click **Connect the Arduino** and pick the board. Press **D** to see the raw line and your signals.
-4. Your State Table lives in **`bench/table-bench.js`** (same format as `table.js`). Your signal is a function in `SIGNALS` in `bench/sense-serial.js`: it gets the latest reading (`{ cm: 42.5 }`) and returns 0 to 1. Add the sensor to the sketch's printed line, then its function, then its name in `bench/table-bench.js`.
-
-## What stays in the browser
-
-Nothing saves a frame or a landmark list. The model downloads once when you click Start; after that the Network panel stays quiet. Keep it that way: no `localStorage` of readings, no uploads, no screenshots of the camera image in the repo. Screenshots for your break log show the piece or the D readout.
-
-The instrument is MediaPipe Face Landmarker, pinned to version 1.1.1, the same one the Make a Face lab used.
+| Date | Commit | What broke | What we changed |
+|---|---|---|---|
+| 2026-10-27 | `e8f17a5` | The bench sketch only printed numbers; nobody could tell what it noticed | Added `scream_face` and `sound_alarm`: a face and a sound you can read without the Serial Monitor |
+| 2026-11-02 | `7bdc5e9` | `scream_face` reacted to everyone the same way | `name_it`: three names (MONSTER / STRANGER / ALONE), each with its own hold |
+| 2026-11-04 | `5af51a9` | We wanted the IR on its own screen | Second OLED for the IR on A1/A2, IR OUT moved to A3 |
+| 2026-11-06 | `4bc8107` | The Nano struggled to run two OLEDs | Back to one OLED, sonar and IR on the same screen |
+| 2026-11-23 | `4d24e97` | The face lagged and the scream was too low (Issue #343) | Redraws in 4 passes instead of 8, and the scream is a 3-4 kHz alarm |
+| 2026-12-09 | none yet | With a hand held at about 7.3 cm, MONSTER flickers on and off with STRANGER | Needs a GAP; opened as an Issue |
+| 2026-12-09 | this PR | `bench/table-bench.js` had a merge conflict left in it, so `bench.html` could not load its State Table | Removed the conflict; the page now uses the name the Nano prints |
 
 ## Credits
-Will Chamberlain and Tate Riddell are making the IR sensor eventually (yay). URL: https://billychamberlain.github.io/IrFlock/
-.
+
+- **Tate Riddell** (@triddell29-lgtm): MONSTER, the response (`name_it.ino`, `scream_face.ino`), the charter and the State Table. Code written with Claude.
+- **Will Chamberlain** (@BillyChamberlain): STRANGER, ____
+
+Live site: https://billychamberlain.github.io/IrFlock/
