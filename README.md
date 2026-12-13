@@ -18,7 +18,7 @@ Rows are checked top to bottom; the first one true for its whole hold wins.
 | Name | Readings at the edge | LINE | GAP | Hold | Visitor learns it by | Piece does | For them / To them | Owner |
 |---|---|---|---|---|---|---|---|---|
 | MONSTER | 7.4, 7.2, 7.3 cm | 7.5 cm | none yet (it flickers at the line) | 1 s | `MONSTER!!!` in the OLED's top strip | Distorted scream at max volume, face shakes, pupils shrink | For them: you know the exact second it noticed you. To them: it screams MONSTER at whoever leans in closest, like someone with bad eyesight. | @triddell29-lgtm |
-| STRANGER | __, __, __ cm | 75 cm | __ | 0.5 s | `who's there?` in the top strip | Silent, wide eyes dart around looking for you | For them: it notices you before you touch it. To them: it treats anyone new as a suspect. | @BillyChamberlain |
+| STRANGER | 74.9, 75.3, 75.1 cm | 75 cm | none yet (no GAP in the sketch) | 0.5 s | `who's there?` in the top strip | Silent, wide eyes dart around looking for you | For them: it notices you before you touch it. To them: it treats anyone new as a suspect. | @BillyChamberlain |
 | ALONE (nobody) | 400 (no echo) | 75 cm or more | – | 5 s | `alone.` in the top strip | Falls asleep, one tiny whimper and a tear every 20 s | For them: it rests when nobody is there. To them: it makes leaving feel like abandoning it. | group |
 
 **Who it gets wrong:** someone leaning in to read the label crosses 7.5 cm and gets screamed at as a MONSTER. The numbers can't tell curiosity from a threat.
