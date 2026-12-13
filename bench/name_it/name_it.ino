@@ -38,6 +38,7 @@ const int SPEAKER = 3;             // Timer 2's PWM pin (OC2B)
 const float MONSTER_CM  = 7.5;    // under this...
 const unsigned long MONSTER_HOLD  = 1000;  // ...for 1 s
 const float STRANGER_CM = 75.0;   // under this...
+const float STRANGER_GAP = 2.0;   // ...and once it says STRANGER, it lets go at 77 cm
 const unsigned long STRANGER_HOLD = 500;   // ...for 0.5 s
 const unsigned long ALONE_HOLD    = 5000;  // 150 cm or more for 5 s
 
@@ -216,7 +217,11 @@ float cmSmooth = 400;
 
 uint8_t ruleSays(float cm) {
   if (cm < MONSTER_CM) return MONSTER;
-  if (cm < STRANGER_CM) return STRANGER;
+  // A GAP for STRANGER: at the line a hand wobbles between 74 and 76 cm, and
+  // without the gap the name flipped between STRANGER and ALONE. Once it has
+  // called you STRANGER it keeps the name until the reading is back past 77 cm.
+  float strangerLine = (name == STRANGER) ? STRANGER_CM + STRANGER_GAP : STRANGER_CM;
+  if (cm < strangerLine) return STRANGER;
   return ALONE;
 }
 
