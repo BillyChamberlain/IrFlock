@@ -33,7 +33,7 @@ Arduino Nano:
 | OLED (SSD1306, I2C) | VCC → 5V, GND → GND, SDA → A4, SCL → A5 |
 | Speaker | D3 through a transistor (see `bench/scream_face/scream-wiring.png`) |
 
-![Design drawing: the form, where the sensor faces, where the name shows, every wire and the parts list](design.jpg)
+![The design sketch: the box, where the screen and the sensor face, the LEDs and the wiring list](design.jpg)
 
 ![The finished piece: Nano, sonar and OLED on a breadboard](piece.jpg)
 
@@ -58,6 +58,6 @@ Arduino Nano:
 ## Credits
 
 - **Tate Riddell** (@triddell29-lgtm): MONSTER, the response (`name_it.ino`, `scream_face.ino`), the charter and the State Table. Code written with Claude.
-- **Will Chamberlain** (@BillyChamberlain): STRANGER, ____
+- **Will Chamberlain** (@BillyChamberlain): STRANGER, and its row in the State Table: the readings, the hold and the response.
 
 Live site: https://billychamberlain.github.io/IrFlock/
